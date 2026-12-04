@@ -5,11 +5,11 @@ A small, free website where recruiters type or speak a question about Nicco Hill
 ```
 Browser (public/)  ── POST /api/chat ──▶  Vercel function (api/chat.js)
   text + mic (SpeechRecognition)              validation, rate limit, origin check
-  read aloud (speechSynthesis)                system prompt = rules + profile.md (lib/prompt.js)
-                                              Gemini → Groq fallback (lib/llm.js)
+  read aloud (speechSynthesis)                system prompt = rules + profile.md (lib/answer.js)
+                                              Gemini → Groq fallback (lib/answer.js)
 ```
 
-No npm dependencies. Requires Node 20.6 or newer.
+No npm dependencies. Requires Node 20.12 or newer.
 
 ## 1. Get free API keys
 
@@ -39,7 +39,7 @@ With the server running, in a second terminal:
 npm run test:guardrails
 ```
 
-It checks input validation, then sends the off-topic, injection and missing-info questions from the build plan and prints every answer. Read each one: the script flags obvious problems (prompt leaks, code, speaking as Nicco), but a human has to judge the rest. Tune the rules in `lib/prompt.js` if an answer is wrong. Add `RATE_LIMIT_MAX=0` to `.env.local` so repeated runs aren't rate-limited. Against the live site: `$env:BASE_URL="https://your-site.vercel.app"; npm run test:guardrails`.
+It checks input validation, then sends the off-topic, injection and missing-info questions from the build plan and prints every answer. Read each one: the script flags obvious problems (prompt leaks, code, speaking as Nicco), but a human has to judge the rest. Tune the rules in `lib/answer.js` if an answer is wrong. Add `RATE_LIMIT_MAX=0` to `.env.local` so repeated runs aren't rate-limited. Against the live site: `$env:BASE_URL="https://your-site.vercel.app"; npm run test:guardrails`.
 
 ## 4. Update what the bot knows
 
@@ -85,8 +85,7 @@ Then add the link to the résumé, LinkedIn "Featured" section and email signatu
 ```
 public/            index.html, styles.css, app.js (chat UI, mic, read-aloud)
 api/chat.js        serverless endpoint
-lib/prompt.js      system prompt = rules + profile.md
-lib/llm.js         Gemini call + Groq fallback
+lib/answer.js      system prompt (rules + profile.md), Gemini call + Groq fallback
 data/profile.md    the only knowledge source
 tests/guardrails.test.js   prints answers to guardrail questions for review
 scripts/dev-server.js      zero-dependency local server
