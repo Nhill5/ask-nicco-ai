@@ -1,9 +1,9 @@
-// Zero-dependency local server: serves public/ and routes /api/chat to the real handler,
-// shimming Vercel's req.body and res.status().json(). `npm run dev:vercel` runs the real runtime.
+// Zero-dependency local server: serves public/ and routes /api/chat to the same core the Netlify
+// function uses (lib/chat.js). Run with `npm run dev`.
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import handler from '../api/chat.js';
+import { handleChat } from '../lib/chat.js';
 
 // Load keys from .env.local if present (unlike `node --env-file`, a missing file isn't fatal).
 try {
@@ -12,6 +12,7 @@ try {
 
 const PORT = Number(process.env.PORT || 3000);
 const PUBLIC_DIR = path.join(process.cwd(), 'public');
+const MAX_BODY = 100_000;
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -25,19 +26,17 @@ async function handleApi(req, res) {
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {
-    if ((size += chunk.length) > 100_000) throw new Error('Body too large');
+    if ((size += chunk.length) > MAX_BODY) return res.writeHead(413).end('Request too large');
     chunks.push(chunk);
   }
-  const raw = Buffer.concat(chunks).toString('utf8');
-  // Like Vercel: parsed JSON when possible, otherwise the raw string (which the handler rejects).
-  try {
-    req.body = raw ? JSON.parse(raw) : undefined;
-  } catch {
-    req.body = raw;
-  }
-  res.status = (code) => ((res.statusCode = code), res);
-  res.json = (obj) => res.setHeader('Content-Type', 'application/json; charset=utf-8').end(JSON.stringify(obj));
-  await handler(req, res);
+  const { status, headers, body } = await handleChat({
+    method: req.method,
+    headers: req.headers,
+    rawBody: Buffer.concat(chunks).toString('utf8'),
+    ip: req.socket.remoteAddress,
+  });
+  if (body !== undefined) headers['Content-Type'] = 'application/json; charset=utf-8';
+  res.writeHead(status, headers).end(body === undefined ? undefined : JSON.stringify(body));
 }
 
 http
@@ -46,8 +45,14 @@ http
       const { pathname } = new URL(req.url, 'http://localhost');
       if (pathname === '/api/chat') return await handleApi(req, res);
 
+      let rel;
+      try {
+        rel = pathname === '/' ? 'index.html' : decodeURIComponent(pathname).slice(1);
+      } catch {
+        return res.writeHead(400).end('Bad request'); // malformed %-encoding
+      }
+      if (rel.includes('\0')) return res.writeHead(400).end('Bad request');
       // Resolve, then confirm we're still inside public/ (blocks ../ including encoded %2f).
-      const rel = pathname === '/' ? 'index.html' : decodeURIComponent(pathname).slice(1);
       const file = path.resolve(PUBLIC_DIR, rel);
       if (!file.startsWith(PUBLIC_DIR + path.sep)) return res.writeHead(403).end('Forbidden');
       const content = await readFile(file);
