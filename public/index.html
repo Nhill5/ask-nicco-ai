@@ -10,32 +10,27 @@
 </head>
 <body>
   <div class="page">
-    <header class="site-header">
+    <header>
       <h1>Ask Nicco</h1>
       <p class="tagline">Nicco Hill · CS &amp; Cybersecurity @ Hampton · Systems Engineer Intern @ Maximus</p>
-      <!-- TODO: replace each href with Nicco's real links (keep in sync with data/profile.md) -->
+      <!-- TODO: replace each href with Nicco's real links (keep in sync with data/profile.md). app.js hides links left as "#". -->
       <nav class="links" aria-label="Contact links">
-        <a href="#" data-todo-link target="_blank" rel="noopener">LinkedIn</a>
-        <a href="#" data-todo-link target="_blank" rel="noopener">GitHub</a>
-        <a href="#" data-todo-link target="_blank" rel="noopener">Résumé (PDF)</a>
-        <a href="#" data-todo-link>Email</a>
+        <a href="#" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="#" target="_blank" rel="noopener">GitHub</a>
+        <a href="#" target="_blank" rel="noopener">Résumé (PDF)</a>
+        <a href="#">Email</a>
       </nav>
     </header>
-
     <main class="chat" aria-label="Chat with the Ask Nicco assistant">
       <div id="log" class="log" role="log" aria-live="polite" aria-relevant="additions">
-        <div class="msg bot">
-          <p>Hi! I can answer questions about Nicco's education, experience, projects, skills and the roles he's looking for. Type or tap the mic to ask.</p>
-        </div>
+        <div class="msg bot"><p>Hi! I can answer questions about Nicco's education, experience, projects, skills and the roles he's looking for. Type or tap the mic to ask.</p></div>
       </div>
-
-      <div class="chips" id="chips" aria-label="Suggested questions">
+      <div id="chips" class="chips" aria-label="Suggested questions">
         <button type="button" class="chip">What's he working on at Maximus?</button>
         <button type="button" class="chip">What roles is he looking for?</button>
         <button type="button" class="chip">What are his technical skills?</button>
         <button type="button" class="chip">Tell me about his leadership.</button>
       </div>
-
       <form id="form" class="input-row" autocomplete="off">
         <label for="input" class="visually-hidden">Your question</label>
         <input id="input" type="text" maxlength="500" placeholder="Ask about Nicco's experience…" required>
@@ -44,21 +39,14 @@
         </button>
         <button type="submit" id="send" class="send-btn" aria-label="Send question">Send</button>
       </form>
-
       <div class="controls">
-        <label class="toggle">
-          <input type="checkbox" id="readAloud">
-          <span>Read answers aloud</span>
-        </label>
+        <label class="toggle"><input type="checkbox" id="readAloud"> Read answers aloud</label>
         <button type="button" id="stopSpeaking" class="stop-btn" hidden>Stop speaking</button>
         <span id="voiceHint" class="hint" hidden>Voice works in Chrome and Edge.</span>
         <span id="status" class="hint" aria-live="polite"></span>
       </div>
     </main>
-
-    <footer class="site-footer">
-      AI assistant. Answers come from Nicco's résumé and may be incomplete. Contact him directly to confirm.
-    </footer>
+    <footer class="site-footer">AI assistant. Answers come from Nicco's résumé and may be incomplete. Contact him directly to confirm.</footer>
   </div>
   <script src="app.js" defer></script>
 </body>
