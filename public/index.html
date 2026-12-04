@@ -5,14 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ask Nicco</title>
   <meta name="description" content="Ask questions about Nicco Hill's professional background: education, experience, projects, skills and the roles he's seeking.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💬</text></svg>">
+  <meta name="theme-color" content="#0b0c0f">
+  <!-- Favicon: the mascot (green-lime blob with two pill eyes). -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><radialGradient id='g' cx='.35' cy='.3'><stop offset='0' stop-color='%2322c55e'/><stop offset='.6' stop-color='%23a3e635'/><stop offset='1' stop-color='%23facc15'/></radialGradient></defs><circle cx='50' cy='50' r='48' fill='url(%23g)'/><rect x='30' y='30' width='13' height='30' rx='6.5' fill='white' transform='rotate(-8 36 45)'/><rect x='56' y='30' width='13' height='30' rx='6.5' fill='white' transform='rotate(-8 62 45)'/></svg>">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div class="glow" aria-hidden="true"></div>
   <div class="page">
-    <header>
-      <h1>Ask Nicco</h1>
-      <p class="tagline">Nicco Hill · CS &amp; Cybersecurity @ Hampton · Full-Stack AI Engineer @ Disruption Now</p>
+    <header class="hero">
+      <!-- Decorative only: big faded word, floating buddies and the mascot. app.js sets
+           body.thinking / .listening / .speaking so the mascot reacts to the chat. -->
+      <div class="watermark" aria-hidden="true">NICCO</div>
+      <div class="stage" aria-hidden="true">
+        <span class="sticker">Ask me about Nicco</span>
+        <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="dot d4"></span>
+        <span class="buddy pink"><i></i><i></i></span>
+        <span class="buddy blue"><i></i><i></i></span>
+        <span class="buddy orange"><i></i><i></i></span>
+        <div class="mascot"><i></i><i></i></div>
+      </div>
+      <h1>ASK NICCO</h1>
+      <p class="tagline">CS &amp; Cybersecurity @ Hampton · Full-Stack AI Engineer @ Disruption Now</p>
       <!-- Keep in sync with data/profile.md. app.js hides any link left as "#".
            Résumé: put a copy WITHOUT the phone number at public/resume.pdf and set href="/resume.pdf". -->
       <nav class="links" aria-label="Contact links">
@@ -24,7 +38,7 @@
     </header>
     <main class="chat" aria-label="Chat with the Ask Nicco assistant">
       <div id="log" class="log" role="log" aria-live="polite" aria-relevant="additions">
-        <div class="msg bot"><p>Hi! I can answer questions about Nicco's education, experience, projects, skills and the roles he's looking for. Type or tap the mic to ask.</p></div>
+        <div class="msg bot"><p>Hi! I'm Nicco's assistant. Ask me about his education, experience, projects, skills or the roles he's looking for. Type or tap the mic.</p></div>
       </div>
       <div id="chips" class="chips" aria-label="Suggested questions">
         <button type="button" class="chip">What did he build at Maximus?</button>
@@ -38,7 +52,7 @@
         <button type="button" id="mic" class="icon-btn" aria-label="Ask with your voice" aria-pressed="false" title="Ask with your voice">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>
         </button>
-        <button type="submit" id="send" class="send-btn" aria-label="Send question">Send</button>
+        <button type="submit" id="send" class="send-btn" aria-label="Send question">Ask</button>
       </form>
       <div class="controls">
         <label class="toggle"><input type="checkbox" id="readAloud"> Read answers aloud</label>

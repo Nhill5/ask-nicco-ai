@@ -36,6 +36,7 @@
   function setBusy(value) {
     busy = value;
     for (const btn of [sendBtn, ...chips.children]) btn.disabled = value;
+    document.body.classList.toggle('thinking', value); // mascot blinks while waiting
   }
 
   async function ask(question, viaVoice = false) {
@@ -96,14 +97,19 @@
     const utter = new SpeechSynthesisUtterance(text);
     if (voice) utter.voice = voice;
     utter.lang = voice ? voice.lang : 'en-US';
-    utter.onstart = () => (stopBtn.hidden = false);
-    utter.onend = utter.onerror = () => (stopBtn.hidden = true);
+    utter.onstart = () => setSpeaking(true);
+    utter.onend = utter.onerror = () => setSpeaking(false);
     synth.speak(utter);
+  }
+
+  function setSpeaking(on) {
+    stopBtn.hidden = !on;
+    document.body.classList.toggle('speaking', on); // mascot "talks" while reading aloud
   }
 
   function stopSpeaking() {
     synth?.cancel();
-    stopBtn.hidden = true;
+    setSpeaking(false);
   }
 
   if (synth) {
@@ -133,6 +139,7 @@
   function setListening(on) {
     const label = on ? 'Stop listening' : 'Ask with your voice';
     micBtn.classList.toggle('recording', on);
+    document.body.classList.toggle('listening', on); // mascot turns orange while listening
     micBtn.setAttribute('aria-pressed', on);
     micBtn.setAttribute('aria-label', label);
     micBtn.title = label;

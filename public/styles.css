@@ -1,83 +1,166 @@
-/* Theme tokens; dark mode only swaps the colors. */
+/* Dark, playful theme: soft gradient blobs with pill eyes on near-black, white pill buttons. */
 :root {
-  --bg: #f6f7f9; --surface: #fff; --text: #16181d; --muted: #555b66; --border: #dde1e7;
-  --accent: #1f4fd1; --accent-text: #fff; --user-bubble: #1f4fd1; --bot-bubble: #eef1f6; --danger: #b42318;
-  --radius: 14px;
-  color-scheme: light dark;
+  --bg: #0b0c0f; --surface: rgba(22, 23, 28, 0.82); --surface-2: #1e2027; --border: #2b2e37;
+  --text: #f4f4f5; --muted: #a1a1aa; --lime: #bef264; --danger: #fb7185;
+  --mascot: radial-gradient(circle at 35% 30%, #22c55e 0%, #a3e635 55%, #facc15 100%);
+  --mascot-listening: radial-gradient(circle at 35% 30%, #fb923c 0%, #fdba74 60%, #fde68a 100%);
+  --user-bubble: linear-gradient(135deg, #4ade80, #bef264);
+  --display: "Century Gothic", "Avenir Next", Futura, "Segoe UI Variable Display", system-ui, sans-serif;
+  --radius: 22px;
+  color-scheme: dark;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1115; --surface: #171a21; --text: #eceef2; --muted: #a3a9b5; --border: #2b303b;
-    --accent: #6b93ff; --accent-text: #0b0d12; --user-bubble: #3a63d8; --bot-bubble: #222733; --danger: #ff8a80;
-  }
 }
 
 * { box-sizing: border-box; }
 /* Without this, display:flex rules below would override the hidden attribute JS relies on. */
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
-.page { max-width: 760px; min-height: 100dvh; margin: 0 auto; padding: 24px 16px 16px; display: flex; flex-direction: column; gap: 16px; }
+body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; overflow-x: hidden; }
 
-h1 { margin: 0; font-size: 1.75rem; letter-spacing: -0.01em; }
-.tagline { margin: 4px 0 10px; color: var(--muted); }
-.links { display: flex; flex-wrap: wrap; gap: 8px 16px; }
-.links a { color: var(--accent); font-weight: 600; text-decoration: none; }
-.links a:hover, .links a:focus-visible { text-decoration: underline; }
+/* Soft colored light behind everything, like the blobs are glowing. */
+.glow {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(420px 320px at 50% 6%, rgba(132, 204, 22, 0.16), transparent 70%),
+    radial-gradient(360px 300px at 6% 78%, rgba(251, 146, 60, 0.10), transparent 70%),
+    radial-gradient(360px 300px at 96% 46%, rgba(56, 189, 248, 0.10), transparent 70%);
+}
+.page { max-width: 760px; min-height: 100dvh; margin: 0 auto; padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 16px; }
 
+/* ---------- Hero ---------- */
+.hero { position: relative; text-align: center; }
+.watermark {
+  position: absolute; inset: 0 0 auto; z-index: -1; user-select: none;
+  font: 800 clamp(6rem, 24vw, 13rem)/1 var(--display); letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.035);
+}
+.stage { position: relative; height: 220px; }
+
+.mascot {
+  position: absolute; left: 50%; top: 50%; width: 150px; height: 150px; margin: -75px 0 0 -75px;
+  border-radius: 50%; background: var(--mascot);
+  box-shadow: 0 0 70px rgba(163, 230, 53, 0.35), inset -10px -14px 30px rgba(0, 0, 0, 0.12);
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  animation: float 5s ease-in-out infinite;
+  transition: background 0.4s, box-shadow 0.4s;
+}
+/* The pill eyes, tilted a little like quote marks. */
+.mascot i, .buddy i { display: block; background: #fff; border-radius: 999px; transform: rotate(-8deg); }
+.mascot i { width: 20px; height: 44px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15); animation: blink 6s infinite; }
+
+/* Mascot reacts to what the chat is doing (classes set by app.js). */
+body.thinking .mascot i { animation: blink 0.9s infinite; }
+body.listening .mascot { background: var(--mascot-listening); box-shadow: 0 0 80px rgba(251, 146, 60, 0.45); }
+body.speaking .mascot { animation: float 5s ease-in-out infinite, talk 0.5s ease-in-out infinite; }
+
+.buddy {
+  position: absolute; display: flex; align-items: center; justify-content: center; gap: 5px;
+  animation: float 4s ease-in-out infinite;
+}
+.buddy i { width: 7px; height: 15px; }
+.buddy.pink { left: 9%; top: 112px; width: 60px; height: 52px; animation-delay: -1s;
+  border-radius: 58% 42% 55% 45% / 52% 60% 40% 48%; background: linear-gradient(140deg, #f9a8d4, #e879f9); }
+.buddy.blue { right: 10%; top: 26px; width: 56px; height: 50px; animation-delay: -2.5s;
+  border-radius: 45% 55% 40% 60% / 60% 45% 55% 40%; background: linear-gradient(140deg, #7dd3fc, #818cf8); }
+.buddy.orange { right: 16%; top: 150px; width: 42px; height: 40px; animation-delay: -0.5s;
+  border-radius: 40% 60% 60% 40% / 45% 40% 60% 55%; background: linear-gradient(140deg, #fdba74, #fb7185); }
+.buddy.orange i { width: 5px; height: 11px; }
+
+.sticker {
+  position: absolute; left: 14%; top: 22px; padding: 6px 14px; border-radius: 999px;
+  font: 700 0.8rem var(--display); color: #0b0c0f; background: linear-gradient(90deg, #a3e635, #4ade80);
+  transform: rotate(-12deg); box-shadow: 0 6px 20px rgba(163, 230, 53, 0.25);
+}
+.dot { position: absolute; border-radius: 50%; }
+.d1 { left: 30%; top: 40px; width: 12px; height: 12px; background: #4ade80; }
+.d2 { right: 30%; top: 70px; width: 14px; height: 14px; background: #f4f4f5; }
+.d3 { left: 32%; bottom: 20px; width: 10px; height: 10px; background: #fb923c; }
+.d4 { right: 26%; bottom: 44px; width: 9px; height: 9px; background: #38bdf8; }
+
+h1 { margin: 4px 0 0; font: 700 clamp(2rem, 7vw, 2.75rem)/1.1 var(--display); letter-spacing: 0.02em; }
+.tagline { margin: 6px 0 12px; color: var(--muted); }
+.links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.links a { padding: 5px 14px; border: 1px solid var(--border); border-radius: 999px; color: var(--text); font-size: 0.9rem; text-decoration: none; }
+.links a:hover, .links a:focus-visible { border-color: var(--lime); color: var(--lime); }
+
+@keyframes float { 50% { transform: translateY(-8px); } }
+@keyframes blink { 0%, 92%, 100% { transform: rotate(-8deg) scaleY(1); } 95% { transform: rotate(-8deg) scaleY(0.12); } }
+@keyframes talk { 50% { scale: 1.05; } }
+@keyframes pulse { 50% { opacity: 0.3; } }
+
+/* ---------- Chat card ---------- */
 /* min-height: 0 lets the log scroll inside the flex column instead of stretching the page. */
 .chat {
   flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 16px;
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 28px;
+  backdrop-filter: blur(12px); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
 }
-.log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; min-height: 240px; max-height: 60dvh; padding-right: 4px; }
+.log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; min-height: 220px; max-height: 50dvh; padding: 4px 4px 4px 0; }
 
-.msg { max-width: 85%; padding: 10px 14px; border-radius: var(--radius); }
+.msg { position: relative; max-width: 85%; padding: 10px 16px; border-radius: var(--radius); }
 /* pre-wrap keeps the model's line breaks; anywhere stops long URLs from overflowing. */
 .msg p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.msg.user { align-self: flex-end; background: var(--user-bubble); color: #fff; border-bottom-right-radius: 4px; }
-.msg.bot { align-self: flex-start; background: var(--bot-bubble); border-bottom-left-radius: 4px; }
-.msg.bot a { color: var(--accent); }
+.msg.user { align-self: flex-end; background: var(--user-bubble); color: #0b0c0f; font-weight: 500; border-bottom-right-radius: 6px; }
+/* Bot bubbles get a tiny mascot avatar. */
+.msg.bot { align-self: flex-start; margin-left: 38px; background: var(--surface-2); border-bottom-left-radius: 6px; }
+.msg.bot::before {
+  content: ""; position: absolute; left: -38px; bottom: 0; width: 28px; height: 28px;
+  border-radius: 50%; background: var(--mascot);
+}
+.msg.bot a { color: var(--lime); }
 .msg.error { color: var(--danger); }
 .msg.typing p::after { content: "…"; display: inline-block; animation: pulse 1s infinite; }
-@keyframes pulse { 50% { opacity: 0.2; } }
 
 /* Shared pill base for chips, the text field and all buttons. */
 .chip, .input-row input, .icon-btn, .send-btn, .stop-btn {
   font: inherit; color: var(--text); background: transparent; border: 1px solid var(--border); border-radius: 999px;
 }
 button { cursor: pointer; }
-button:disabled { opacity: 0.55; cursor: not-allowed; }
-button:focus-visible, .toggle input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button:focus-visible, .toggle input:focus-visible, .links a:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { padding: 6px 12px; font-size: 0.9rem; }
-.chip:hover { border-color: var(--accent); color: var(--accent); }
+.chip { padding: 7px 14px; font-size: 0.88rem; background: var(--surface-2); }
+.chip:hover:not(:disabled) { border-color: var(--lime); color: var(--lime); }
 
 .input-row { display: flex; gap: 8px; }
-.input-row input { flex: 1; min-width: 0; padding: 10px 14px; background: var(--bg); }
-.input-row input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-.icon-btn, .send-btn { border: none; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
-.icon-btn { width: 44px; height: 44px; flex: none; background: var(--bot-bubble); }
+.input-row input { flex: 1; min-width: 0; padding: 12px 18px; background: var(--surface-2); }
+.input-row input::placeholder { color: #71717a; }
+.input-row input:focus { outline: 2px solid var(--lime); outline-offset: 1px; }
+.icon-btn, .send-btn { border: none; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.icon-btn { width: 48px; height: 48px; flex: none; background: var(--surface-2); border: 1px solid var(--border); }
 .icon-btn svg { width: 22px; height: 22px; fill: currentColor; }
-.icon-btn.recording { background: var(--danger); color: #fff; animation: pulse 1.2s infinite; }
-.send-btn { padding: 0 18px; background: var(--accent); color: var(--accent-text); }
+.icon-btn.recording { background: linear-gradient(140deg, #fb923c, #fb7185); color: #0b0c0f; border-color: transparent; animation: pulse 1.2s infinite; }
+/* The reference uses solid black pills on light; on dark we invert to white. */
+.send-btn { padding: 0 24px; background: #f4f4f5; color: #0b0c0f; font-family: var(--display); }
+.send-btn:hover:not(:disabled) { background: var(--lime); }
 
-.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 0.9rem; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 0.88rem; color: var(--muted); }
 .toggle { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
-.toggle input { width: 18px; height: 18px; accent-color: var(--accent); }
+.toggle input { width: 18px; height: 18px; accent-color: var(--lime); }
 .stop-btn { padding: 4px 12px; }
 .hint { color: var(--muted); }
-.site-footer { color: var(--muted); font-size: 0.85rem; text-align: center; }
+.site-footer { color: #71717a; font-size: 0.8rem; text-align: center; }
 
 /* Off-screen but still announced by screen readers. */
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 @media (max-width: 520px) {
-  .page { padding: 16px 10px 10px; }
-  .msg { max-width: 92%; }
-  .send-btn { padding: 0 14px; }
+  .page { padding: 8px 10px 10px; }
+  .stage { height: 170px; }
+  .mascot { width: 116px; height: 116px; margin: -58px 0 0 -58px; gap: 11px; }
+  .mascot i { width: 16px; height: 34px; }
+  .buddy.pink { left: 2%; top: 96px; }
+  .buddy.blue { right: 2%; top: 18px; }
+  .buddy.orange { right: 8%; top: 118px; }
+  .sticker { left: 4%; top: 14px; }
+  .msg { max-width: 90%; }
+  .msg.bot { margin-left: 34px; }
+  .log { min-height: 160px; }
+  /* One swipeable row instead of four stacked rows, so the input stays near the fold. */
+  .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+  .chip { flex: none; }
+  .send-btn { padding: 0 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, ::after { animation: none !important; }
+  *, ::before, ::after { animation: none !important; transition: none !important; }
 }
