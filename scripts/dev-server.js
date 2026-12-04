@@ -1,10 +1,14 @@
-// Zero-dependency local server: serves public/ and routes POST /api/chat to api/chat.js,
-// mimicking Vercel's req/res helpers. Use `npm run dev` (reads .env.local).
-// `npm run dev:vercel` runs the real Vercel runtime instead (needs a Vercel login).
+// Zero-dependency local server: serves public/ and routes /api/chat to the real handler,
+// shimming Vercel's req.body and res.status().json(). `npm run dev:vercel` runs the real runtime.
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import handler from '../api/chat.js';
+
+// Load keys from .env.local if present (unlike `node --env-file`, a missing file isn't fatal).
+try {
+  process.loadEnvFile('.env.local');
+} catch {}
 
 const PORT = Number(process.env.PORT || 3000);
 const PUBLIC_DIR = path.join(process.cwd(), 'public');
@@ -17,66 +21,47 @@ const TYPES = {
   '.svg': 'image/svg+xml',
 };
 
-function addVercelHelpers(res) {
-  res.status = (code) => {
-    res.statusCode = code;
-    return res;
-  };
-  res.json = (obj) => {
-    if (!res.headersSent) res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    res.end(JSON.stringify(obj));
-    return res;
-  };
-  return res;
-}
-
-async function readBody(req) {
+async function handleApi(req, res) {
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {
-    size += chunk.length;
-    if (size > 100_000) throw new Error('Body too large');
+    if ((size += chunk.length) > 100_000) throw new Error('Body too large');
     chunks.push(chunk);
   }
   const raw = Buffer.concat(chunks).toString('utf8');
-  if (!raw) return undefined;
+  // Like Vercel: parsed JSON when possible, otherwise the raw string (which the handler rejects).
   try {
-    return JSON.parse(raw);
+    req.body = raw ? JSON.parse(raw) : undefined;
   } catch {
-    return raw; // handler will reject it
+    req.body = raw;
   }
+  res.status = (code) => ((res.statusCode = code), res);
+  res.json = (obj) => res.setHeader('Content-Type', 'application/json; charset=utf-8').end(JSON.stringify(obj));
+  await handler(req, res);
 }
 
-const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, `http://${req.headers.host}`);
-  try {
-    if (url.pathname === '/api/chat') {
-      req.body = await readBody(req);
-      return await handler(req, addVercelHelpers(res));
-    }
+http
+  .createServer(async (req, res) => {
+    try {
+      const { pathname } = new URL(req.url, 'http://localhost');
+      if (pathname === '/api/chat') return await handleApi(req, res);
 
-    const rel = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname).replace(/^\/+/, '');
-    const file = path.resolve(PUBLIC_DIR, rel);
-    if (!file.startsWith(PUBLIC_DIR + path.sep)) {
-      res.writeHead(403).end('Forbidden');
-      return;
-    }
-    const content = await readFile(file);
-    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
-    res.end(content);
-  } catch (err) {
-    if (err.code === 'ENOENT' || err.code === 'EISDIR') res.writeHead(404).end('Not found');
-    else {
+      // Resolve, then confirm we're still inside public/ (blocks ../ including encoded %2f).
+      const rel = pathname === '/' ? 'index.html' : decodeURIComponent(pathname).slice(1);
+      const file = path.resolve(PUBLIC_DIR, rel);
+      if (!file.startsWith(PUBLIC_DIR + path.sep)) return res.writeHead(403).end('Forbidden');
+      const content = await readFile(file);
+      res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' }).end(content);
+    } catch (err) {
+      if (err.code === 'ENOENT' || err.code === 'EISDIR') return res.writeHead(404).end('Not found');
       console.error(err);
       if (!res.headersSent) res.writeHead(500);
       res.end('Server error');
     }
-  }
-});
-
-server.listen(PORT, () => {
-  console.log(`Ask Nicco running at http://localhost:${PORT}`);
-  if (!process.env.GEMINI_API_KEY && !process.env.GROQ_API_KEY) {
-    console.warn('Warning: no GEMINI_API_KEY or GROQ_API_KEY set. Copy .env.example to .env.local and add a key.');
-  }
-});
+  })
+  .listen(PORT, () => {
+    console.log(`Ask Nicco running at http://localhost:${PORT}`);
+    if (!process.env.GEMINI_API_KEY && !process.env.GROQ_API_KEY) {
+      console.warn('Warning: no GEMINI_API_KEY or GROQ_API_KEY set. Copy .env.example to .env.local and add a key.');
+    }
+  });
