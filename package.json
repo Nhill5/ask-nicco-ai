@@ -2,6 +2,7 @@
   "name": "ask-nicco",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Recruiter Q&A assistant about Nicco Hill's professional background.",
   "type": "module",
   "scripts": {

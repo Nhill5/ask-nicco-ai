@@ -15,7 +15,7 @@
   // Only Nicco's own sites and email become clickable, so a manipulated answer can't hand visitors
   // a phishing link. Anything else stays plain text.
   const LINK_HOSTS = ['linkedin.com', 'github.com', 'midwestcon.live'];
-  const LINK_EMAILS = ['you@example.com'];
+  const LINK_EMAILS = []; // add the public contact email from data/profile.md, lowercase
   const linkable = (s) => {
     if (!s.startsWith('http')) return LINK_EMAILS.includes(s.toLowerCase());
     try {
