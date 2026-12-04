@@ -1,0 +1,19 @@
+# Netlify: static site from public/, one function at /api/chat (netlify/functions/chat.mjs).
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+  # profile.md is read at runtime, so it must ship with the function.
+  included_files = ["data/**"]
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "microphone=(self), camera=(), geolocation=()"
+    # Only our own files may run or load; the favicon is a data: URL. frame-ancestors blocks
+    # other sites from embedding the page (clickjacking).
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"

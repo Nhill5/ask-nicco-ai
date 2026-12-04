@@ -5,13 +5,27 @@
   const log = $('log'), form = $('form'), input = $('input'), sendBtn = $('send'), micBtn = $('mic');
   const chips = $('chips'), readAloud = $('readAloud'), stopBtn = $('stopSpeaking'), statusEl = $('status');
   const synth = window.speechSynthesis; // undefined where text-to-speech is unsupported
-  const history = []; // {role, content}[]; the API is stateless, so the client owns the conversation
+  const history = []; // {role, content, sig?}[]; the API is stateless, so the client owns the conversation
   let busy = false;
 
   // Placeholder contact links stay hidden until real URLs replace href="#".
   document.querySelectorAll('.links a[href="#"]').forEach((a) => (a.hidden = true));
 
   // ---------- Chat ----------
+  // Only Nicco's own sites and email become clickable, so a manipulated answer can't hand visitors
+  // a phishing link. Anything else stays plain text.
+  const LINK_HOSTS = ['linkedin.com', 'github.com', 'midwestcon.live'];
+  const LINK_EMAILS = ['you@example.com'];
+  const linkable = (s) => {
+    if (!s.startsWith('http')) return LINK_EMAILS.includes(s.toLowerCase());
+    try {
+      const host = new URL(s).hostname;
+      return LINK_HOSTS.some((h) => host === h || host.endsWith(`.${h}`));
+    } catch {
+      return false;
+    }
+  };
+
   // Builds the bubble from text nodes and <a> elements only: model output is never parsed as HTML.
   // The regex matches a URL (minus trailing punctuation) or an email address.
   function addMessage(role, text, extraClass = '') {
@@ -20,6 +34,7 @@
     div.className = `msg ${role} ${extraClass}`.trim();
     let last = 0;
     for (const m of text.matchAll(/https?:\/\/[^\s)]+[^\s).,;!?]|[\w.+-]+@[\w-]+\.[\w.-]*\w/g)) {
+      if (!linkable(m[0])) continue;
       const a = document.createElement('a');
       a.textContent = m[0];
       if (m[0].startsWith('http')) Object.assign(a, { href: m[0], target: '_blank', rel: 'noopener noreferrer' });
@@ -39,6 +54,20 @@
     document.body.classList.toggle('thinking', value); // mascot blinks while waiting
   }
 
+  // The newest turns that fit the server's limits (10 messages, 5000 characters), starting with a
+  // question so the model sees a well-formed conversation.
+  function recentHistory() {
+    const out = [];
+    let chars = 0;
+    for (let i = history.length - 1; i >= 0 && out.length < 10; i--) {
+      chars += history[i].content.length;
+      if (chars > 4800) break;
+      out.unshift(history[i]);
+    }
+    while (out.length > 1 && out[0].role !== 'user') out.shift();
+    return out;
+  }
+
   async function ask(question, viaVoice = false) {
     question = question.trim().slice(0, 500);
     if (!question || busy) return;
@@ -50,19 +79,20 @@
     input.value = '';
     setBusy(true);
     const typing = addMessage('bot', 'Thinking', 'typing'); // CSS appends a pulsing "…"
-    const body = JSON.stringify({ messages: history.slice(-10) }); // matches the server's history limit
-    let answer, error;
+    const body = JSON.stringify({ messages: recentHistory() });
+    let answer, sig, error;
     try {
       const res = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
       const data = await res.json().catch(() => ({})); // error pages may not be JSON
-      if (res.ok && data.answer) answer = data.answer;
+      if (res.ok && data.answer) ({ answer, sig } = data);
       else error = data.error || 'Something went wrong. Please try again.';
     } catch {
       error = 'Network error. Please check your connection and try again.';
     }
     typing.remove();
     if (answer) {
-      history.push({ role: 'assistant', content: answer });
+      // sig is the server's signature on this answer; without it the server ignores the turn later.
+      history.push({ role: 'assistant', content: answer, sig });
       addMessage('bot', answer);
       if (readAloud.checked) speak(answer);
     } else {
