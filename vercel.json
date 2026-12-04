@@ -4,7 +4,7 @@
   "functions": {
     "api/chat.js": {
       "includeFiles": "data/**",
-      "maxDuration": 30
+      "maxDuration": 45
     }
   },
   "headers": [

@@ -18,7 +18,7 @@ You need at least one; set both so one covers when the other is down.
 - **Groq (primary, answers in under a second):** create a key at [console.groq.com/keys](https://console.groq.com/keys).
 - **Gemini (fallback):** sign in at [Google AI Studio](https://aistudio.google.com/apikey) and create an API key.
 
-Free-tier model names and limits change often. The defaults are `openai/gpt-oss-120b` (Groq) and `gemini-flash-lite-latest` (Gemini). If either stops working, check the providers' model lists ([Gemini](https://ai.google.dev/gemini-api/docs/models), [Groq](https://console.groq.com/docs/models)) and set `GEMINI_MODEL` / `GROQ_MODEL`.
+Free-tier model names and limits change often. The defaults are `openai/gpt-oss-120b` then `openai/gpt-oss-20b` (Groq), then `gemini-flash-lite-latest` (Gemini). If either stops working, check the providers' model lists ([Gemini](https://ai.google.dev/gemini-api/docs/models), [Groq](https://console.groq.com/docs/models)) and set `GEMINI_MODEL` / `GROQ_MODEL`.
 
 ## 2. Run locally
 
@@ -69,7 +69,7 @@ Then add the link to the résumé, LinkedIn "Featured" section and email signatu
 |---|---|---|
 | `GROQ_API_KEY` | (none) | Primary LLM |
 | `GEMINI_API_KEY` | (none) | Fallback when Groq errors or hits quota |
-| `GROQ_MODEL` | `openai/gpt-oss-120b` | Groq model ID |
+| `GROQ_MODEL` | `openai/gpt-oss-120b,openai/gpt-oss-20b` | Groq model IDs, tried in order (each has its own 8K tokens/min free limit) |
 | `GEMINI_MODEL` | `gemini-flash-lite-latest` | Gemini model ID |
 | `ALLOWED_ORIGINS` | (none) | Extra browser origins allowed to call the API |
 | `RATE_LIMIT_MAX` | `20` | Requests per IP per window (`0` disables) |
