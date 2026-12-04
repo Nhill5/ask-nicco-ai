@@ -1,6 +1,6 @@
 /* Dark, playful theme: soft gradient blobs with pill eyes on near-black, white pill buttons. */
 :root {
-  --bg: #0b0c0f; --surface: rgba(22, 23, 28, 0.82); --surface-2: #1e2027; --border: #2b2e37;
+  --bg: #07080c; --surface: rgba(20, 21, 28, 0.74); --surface-2: #1e2027; --border: #2b2e37;
   --text: #f4f4f5; --muted: #a1a1aa; --lime: #bef264; --danger: #fb7185;
   --mascot: radial-gradient(circle at 35% 30%, #22c55e 0%, #a3e635 55%, #facc15 100%);
   --mascot-listening: radial-gradient(circle at 35% 30%, #fb923c 0%, #fdba74 60%, #fde68a 100%);
@@ -16,13 +16,94 @@
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; overflow-x: hidden; }
 
-/* Soft colored light behind everything, like the blobs are glowing. */
-.glow {
-  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+/* ---------- Space backdrop ---------- */
+/* Nebula: soft colored haze, plus the green glow behind the mascot. */
+.space {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
   background:
     radial-gradient(420px 320px at 50% 6%, rgba(132, 204, 22, 0.16), transparent 70%),
-    radial-gradient(360px 300px at 6% 78%, rgba(251, 146, 60, 0.10), transparent 70%),
-    radial-gradient(360px 300px at 96% 46%, rgba(56, 189, 248, 0.10), transparent 70%);
+    radial-gradient(560px 420px at 8% 72%, rgba(147, 51, 234, 0.16), transparent 70%),
+    radial-gradient(520px 420px at 94% 30%, rgba(56, 189, 248, 0.12), transparent 70%),
+    radial-gradient(480px 360px at 88% 92%, rgba(236, 72, 153, 0.10), transparent 70%);
+}
+/* Stars: each layer is a tile of tiny dots repeated across the screen. Three tile sizes
+   keep the pattern from looking like a grid, and each layer twinkles on its own beat. */
+.stars { position: absolute; inset: 0; background-repeat: repeat; }
+.s1 {
+  background-size: 230px 230px; animation: twinkle 4s ease-in-out infinite;
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 140px 80px, #fff, transparent),
+    radial-gradient(1px 1px at 90px 190px, #fff, transparent), radial-gradient(1px 1px at 200px 150px, #c7d2fe, transparent);
+}
+.s2 {
+  background-size: 340px 340px; animation: twinkle 6s ease-in-out -2s infinite;
+  background-image:
+    radial-gradient(1.5px 1.5px at 60px 120px, #fff, transparent), radial-gradient(1.5px 1.5px at 250px 40px, #fde68a, transparent),
+    radial-gradient(1.5px 1.5px at 300px 260px, #fff, transparent), radial-gradient(1.5px 1.5px at 170px 310px, #a5f3fc, transparent);
+}
+.s3 {
+  background-size: 520px 520px; animation: twinkle 9s ease-in-out -4s infinite;
+  background-image:
+    radial-gradient(2px 2px at 110px 70px, #fff, transparent), radial-gradient(2px 2px at 400px 330px, #f5d0fe, transparent),
+    radial-gradient(2px 2px at 260px 470px, #fff, transparent);
+}
+/* Ringed planet, bottom-left margin. Paint order does the 3D trick: ::before (back half of the
+   ring) -> span (planet body) -> ::after (front half), so the ring passes behind then in front. */
+.planet { position: absolute; left: 7%; top: 60%; width: 110px; height: 110px; animation: drift 14s ease-in-out infinite; }
+.planet span {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #c4b5fd, #7c3aed 55%, #3b0764 100%);
+  box-shadow: 0 0 60px rgba(139, 92, 246, 0.35), inset -18px -14px 30px rgba(0, 0, 0, 0.45);
+}
+.planet::before, .planet::after {
+  content: ""; position: absolute; left: -45%; top: 38%; width: 190%; height: 26%;
+  border-radius: 50%; border: 3px solid rgba(251, 207, 232, 0.6); transform: rotate(-18deg);
+}
+.planet::before { clip-path: inset(0 0 50% 0); } /* back half */
+.planet::after { clip-path: inset(50% 0 0 0); }  /* front half */
+/* Cratered moon, top-right margin. */
+.moon {
+  position: absolute; right: 8%; top: 9%; width: 54px; height: 54px; border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 35%, rgba(0, 0, 0, 0.18) 0 5px, transparent 6px),
+    radial-gradient(circle at 62% 62%, rgba(0, 0, 0, 0.15) 0 8px, transparent 9px),
+    radial-gradient(circle at 70% 28%, rgba(0, 0, 0, 0.12) 0 3px, transparent 4px),
+    radial-gradient(circle at 35% 30%, #f4f4f5, #a1a1aa);
+  box-shadow: 0 0 40px rgba(244, 244, 245, 0.18);
+  animation: drift 18s ease-in-out -6s infinite;
+}
+/* Distant spiral galaxy, bottom-right margin: a tilted ellipse with a bright core and a slowly
+   rotating conic swirl for the arms. */
+.galaxy {
+  position: absolute; right: 5%; top: 72%; width: 240px; height: 240px; opacity: 0.85;
+  transform: rotateX(62deg) rotateZ(-20deg); /* flatten the disc so it looks seen at an angle */
+}
+.galaxy::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background:
+    radial-gradient(circle, #fff 0 4px, rgba(253, 224, 71, 0.85) 9px, rgba(244, 114, 182, 0.35) 30px, transparent 62%),
+    conic-gradient(from 0deg, transparent, rgba(167, 139, 250, 0.45), transparent 25%,
+      rgba(96, 165, 250, 0.4), transparent 50%, rgba(244, 114, 182, 0.4), transparent 75%, rgba(167, 139, 250, 0.45), transparent);
+  -webkit-mask: radial-gradient(circle, #000 25%, transparent 70%);
+  mask: radial-gradient(circle, #000 25%, transparent 70%);
+  filter: blur(3px);
+  animation: spin 80s linear infinite;
+}
+@keyframes spin { to { rotate: 360deg; } }
+/* Shooting stars: a short streak that flies diagonally, then stays hidden most of the cycle. */
+.shooting-star {
+  position: absolute; left: 70%; top: 12%; width: 120px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, #fff, transparent); opacity: 0;
+  transform: rotate(-35deg); animation: shoot 9s linear 2s infinite;
+}
+.shooting-star.late { left: 22%; top: 8%; animation-duration: 13s; animation-delay: 7s; }
+@keyframes twinkle { 50% { opacity: 0.45; } }
+@keyframes drift { 50% { transform: translate(6px, -10px); } }
+@keyframes shoot {
+  0% { opacity: 0; translate: 0 0; }
+  2% { opacity: 1; }
+  8% { opacity: 0; translate: -260px 180px; }
+  100% { opacity: 0; translate: -260px 180px; }
 }
 .page { max-width: 760px; min-height: 100dvh; margin: 0 auto; padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 16px; }
 
@@ -92,7 +173,7 @@ h1 { margin: 4px 0 0; font: 700 clamp(2rem, 7vw, 2.75rem)/1.1 var(--display); le
 .chat {
   flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 16px;
   background: var(--surface); border: 1px solid var(--border); border-radius: 28px;
-  backdrop-filter: blur(12px); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45); /* no backdrop blur: stars should show through */
 }
 .log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; min-height: 220px; max-height: 50dvh; padding: 4px 4px 4px 0; }
 
@@ -156,6 +237,10 @@ button:focus-visible, .toggle input:focus-visible, .links a:focus-visible { outl
   .msg { max-width: 90%; }
   .msg.bot { margin-left: 34px; }
   .log { min-height: 160px; }
+  /* Little room in the margins on phones: shrink the planet and tuck it/the moon into corners. */
+  .planet { width: 60px; height: 60px; left: -14px; top: 74%; opacity: 0.7; }
+  .moon { display: none; } /* would overlap the tagline */
+  .galaxy { width: 150px; height: 150px; right: -40px; top: 84%; opacity: 0.6; }
   /* One swipeable row instead of four stacked rows, so the input stays near the fold. */
   .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
   .chip { flex: none; }

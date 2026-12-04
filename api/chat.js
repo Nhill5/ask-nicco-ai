@@ -65,6 +65,10 @@ const toPlainText = (text) =>
     .replace(/^#{1,6}\s+/gm, '') // headings
     .replace(/^\s*[-*•]\s+/gm, '') // bullets
     .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '$1 ($2)') // links keep their URL
+    // Humanizer safety net (the prompt asks for these too, but models slip):
+    .replace(/\s*—\s*/g, ', ') // em dash, a classic AI tell
+    .replace(/[‘’]/g, "'").replace(/[“”]/g, '"') // curly -> straight quotes
+    .replace(/‑/g, '-') // non-breaking hyphen some models emit
     .trim();
 
 export default async function handler(req, res) {

@@ -11,7 +11,15 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="glow" aria-hidden="true"></div>
+  <!-- Decorative space backdrop: nebula glow, three twinkling star layers, a ringed planet,
+       a moon and occasional shooting stars. Fixed behind the page, hidden from screen readers. -->
+  <div class="space" aria-hidden="true">
+    <div class="stars s1"></div><div class="stars s2"></div><div class="stars s3"></div>
+    <div class="planet"><span></span></div>
+    <div class="moon"></div>
+    <div class="galaxy"></div>
+    <span class="shooting-star"></span><span class="shooting-star late"></span>
+  </div>
   <div class="page">
     <header class="hero">
       <!-- Decorative only: big faded word, floating buddies and the mascot. app.js sets
