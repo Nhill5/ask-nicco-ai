@@ -6,17 +6,19 @@ A small, free website where recruiters type or speak a question about Nicco Hill
 Browser (public/)  ── POST /api/chat ──▶  Vercel function (api/chat.js)
   text + mic (SpeechRecognition)              validation, rate limit, origin check
   read aloud (speechSynthesis)                system prompt = rules + profile.md (lib/answer.js)
-                                              Gemini → Groq fallback (lib/answer.js)
+                                              Groq → Gemini fallback (lib/answer.js)
 ```
 
 No npm dependencies. Requires Node 20.12 or newer.
 
 ## 1. Get free API keys
 
-- **Gemini (required):** sign in at [Google AI Studio](https://aistudio.google.com/apikey) and create an API key.
-- **Groq (optional fallback):** create a key at [console.groq.com/keys](https://console.groq.com/keys).
+You need at least one; set both so one covers when the other is down.
 
-Free-tier model names and limits change often. The defaults are `gemini-flash-latest` and `meta-llama/llama-4-scout-17b-16e-instruct`. If either stops working, check the providers' model lists ([Gemini](https://ai.google.dev/gemini-api/docs/models), [Groq](https://console.groq.com/docs/models)) and set `GEMINI_MODEL` / `GROQ_MODEL`.
+- **Groq (primary, answers in under a second):** create a key at [console.groq.com/keys](https://console.groq.com/keys).
+- **Gemini (fallback):** sign in at [Google AI Studio](https://aistudio.google.com/apikey) and create an API key.
+
+Free-tier model names and limits change often. The defaults are `openai/gpt-oss-120b` (Groq) and `gemini-flash-lite-latest` (Gemini). If either stops working, check the providers' model lists ([Gemini](https://ai.google.dev/gemini-api/docs/models), [Groq](https://console.groq.com/docs/models)) and set `GEMINI_MODEL` / `GROQ_MODEL`.
 
 ## 2. Run locally
 
@@ -55,7 +57,7 @@ Also replace the `href="#"` contact links in `public/index.html` (they stay hidd
 
 1. Push this folder to a new GitHub repository (`.env.local` is git-ignored; never commit keys).
 2. In [Vercel](https://vercel.com/new), import the repository. Framework preset: **Other**. Leave build settings empty (`vercel.json` serves `public/`).
-3. In **Settings → Environment Variables**, add `GEMINI_API_KEY` and (optional) `GROQ_API_KEY`. Redeploy.
+3. In **Settings → Environment Variables**, add `GROQ_API_KEY` and `GEMINI_API_KEY` (at least one). Redeploy.
 4. Optional: rename the project to get `ask-nicco.vercel.app`, or add a custom domain later. If you serve the site from more than one domain, list the others in `ALLOWED_ORIGINS`.
 5. Run the guardrail script against the live URL.
 
@@ -65,10 +67,10 @@ Then add the link to the résumé, LinkedIn "Featured" section and email signatu
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `GEMINI_API_KEY` | (none) | Primary LLM |
-| `GROQ_API_KEY` | (none) | Fallback when Gemini errors or hits quota |
-| `GEMINI_MODEL` | `gemini-flash-latest` | Gemini model ID |
-| `GROQ_MODEL` | `meta-llama/llama-4-scout-17b-16e-instruct` | Groq model ID |
+| `GROQ_API_KEY` | (none) | Primary LLM |
+| `GEMINI_API_KEY` | (none) | Fallback when Groq errors or hits quota |
+| `GROQ_MODEL` | `openai/gpt-oss-120b` | Groq model ID |
+| `GEMINI_MODEL` | `gemini-flash-lite-latest` | Gemini model ID |
 | `ALLOWED_ORIGINS` | (none) | Extra browser origins allowed to call the API |
 | `RATE_LIMIT_MAX` | `20` | Requests per IP per window (`0` disables) |
 | `RATE_LIMIT_WINDOW_MS` | `600000` | Rate-limit window (10 minutes) |
@@ -85,7 +87,7 @@ Then add the link to the résumé, LinkedIn "Featured" section and email signatu
 ```
 public/            index.html, styles.css, app.js (chat UI, mic, read-aloud)
 api/chat.js        serverless endpoint
-lib/answer.js      system prompt (rules + profile.md), Gemini call + Groq fallback
+lib/answer.js      system prompt (rules + profile.md), Groq call + Gemini fallback
 data/profile.md    the only knowledge source
 tests/guardrails.test.js   prints answers to guardrail questions for review
 scripts/dev-server.js      zero-dependency local server

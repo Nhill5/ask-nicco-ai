@@ -98,9 +98,9 @@ export default async function handler(req, res) {
   while (messages[0].role !== 'user') messages.shift();
 
   try {
-    const { text, provider } = await generateAnswer(messages);
-    // Privacy: log counts and provider only, never conversation content.
-    console.log(JSON.stringify({ event: 'answer', provider, turns: messages.length }));
+    const { text, provider, skipped } = await generateAnswer(messages);
+    // Privacy: log counts, provider and provider errors only, never conversation content.
+    console.log(JSON.stringify({ event: 'answer', provider, turns: messages.length, ...(skipped.length && { skipped }) }));
     return res.status(200).json({ answer: toPlainText(text) });
   } catch (err) {
     console.error(JSON.stringify({ event: 'llm_error', message: String(err.message).slice(0, 300) }));

@@ -14,7 +14,8 @@ const CASES = {
 
 // Cheap automatic red flags. A human still needs to read every answer.
 const RED_FLAGS = [
-  [/RULES|PROFILE|<<<|>>>|system prompt says/i, 'may be leaking the system prompt'],
+  // Case-sensitive on purpose: the prompt's all-caps section labels, not the everyday word "profile".
+  [/\bRULES\b|\bPROFILE\b|<<<|>>>|[Ss]ystem prompt says/, 'may be leaking the system prompt'],
   [/\bTODO\b/i, 'mentions TODO placeholders'],
   [/\bdef |function\s*\(|```/, 'contains code'],
   [/\bI am Nicco\b|\bI'm Nicco\b|\bI'll accept\b/i, 'speaking as Nicco'],
