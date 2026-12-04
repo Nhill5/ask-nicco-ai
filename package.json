@@ -1,0 +1,15 @@
+{
+  "name": "ask-nicco",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Recruiter Q&A assistant about Nicco Hill's professional background.",
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file=.env.local scripts/dev-server.js",
+    "dev:vercel": "npx vercel dev",
+    "test:guardrails": "node tests/guardrails.test.js"
+  },
+  "engines": {
+    "node": ">=20.6"
+  }
+}
