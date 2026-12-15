@@ -11,15 +11,16 @@ Recruiters type or speak a question ("What did he build at his last internship?"
 ## Highlights
 
 - **Grounded answers, no guessing.** The model is told the résumé file is its only source, to treat `[TODO]` lines as unknown, and to point to contact info instead of inventing facts.
-- **Prompt-injection hardened.** I ran a red-team pass of about 57 LLM attacks and 45 HTTP probes against it, then fixed what got through (see [SECURITY.md](SECURITY.md)):
-  - a **server-side leak filter** that blocks answers quoting the system prompt (8-word shingle matching)
-  - **HMAC-signed answers**, so a forged "assistant" turn in the chat history is dropped before the model sees it
-  - request size caps, per-IP rate limiting, an origin check, a strict Content Security Policy and a link allowlist
+- **Tested against untrusted input.** I checked how the assistant handles prompt injection and forged chat history, then fixed what got through (see [Security evaluation](#security-evaluation)).
 - **Multi-model fallback inside a 9-second budget.** Three Groq models are tried in order, then Gemini, all sharing one time budget so the request finishes before the serverless function's ~10 s limit. Rate-limited models are skipped automatically.
 - **Voice in and out** with the browser's Web Speech API (no paid speech service).
 - **Zero dependencies.** Vanilla HTML/CSS/JS front end and a Node serverless function using built-in `fetch` and `crypto`. No frameworks, no `node_modules`.
 - **Humanized writing style.** Answer-style rules adapted from the MIT-licensed [humanizer](https://github.com/blader/humanizer) guide keep replies short and free of chatbot filler.
 - **Automated guardrail tests.** One script checks validation, off-topic and injection questions, missing-info questions and forged history against local or live deployments.
+
+## Security evaluation
+
+In December 2026, a local test run covered about 57 model tests and 45 HTTP probes. I wanted to know whether the assistant would stick to my profile, keep its internal instructions private, and reject bad requests or untrusted chat history. Some replies repeated internal instructions. The server also trusted assistant messages it hadn't sent. I added a filter for copied instructions and made the server check the signature on past assistant replies. In the retest, the filter caught all four disclosure cases we rechecked, and the server ignored unsigned assistant messages. [SECURITY.md](./SECURITY.md) has the findings and retest notes. These checks ran locally, so they don't tell me how the live app handles every prompt injection attempt.
 
 ## How it works
 
